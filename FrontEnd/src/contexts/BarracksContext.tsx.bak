@@ -1,0 +1,67 @@
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export interface Barracks {
+  id: string;
+  subUnitId: string;
+  name: string;
+  capacity: number;
+  brokenBeds: number;
+  brokenLockers: number;
+}
+
+interface BarracksContextType {
+  barracks: Barracks[];
+  addBarracks: (data: Omit<Barracks, "id">) => void;
+  updateBarracks: (id: string, data: Partial<Omit<Barracks, "id">>) => void;
+  deleteBarracks: (id: string) => void;
+}
+
+const BarracksContext = createContext<BarracksContextType | null>(null);
+
+export const BarracksProvider = ({ children }: { children: ReactNode }) => {
+  const [barracks, setBarracks] = useState<Barracks[]>([]);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("barracks").select("*");
+    if (data) setBarracks(data.map(b => ({
+      id: b.id, subUnitId: b.sub_unit_id, name: b.name,
+      capacity: b.capacity, brokenBeds: b.broken_beds, brokenLockers: b.broken_lockers,
+    })));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const addBarracks = async (data: Omit<Barracks, "id">) => {
+    await supabase.from("barracks").insert({ sub_unit_id: data.subUnitId, name: data.name, capacity: data.capacity, broken_beds: data.brokenBeds, broken_lockers: data.brokenLockers });
+    await load();
+  };
+
+  const updateBarracks = async (id: string, data: Partial<Omit<Barracks, "id">>) => {
+    const update: Record<string, unknown> = {};
+    if (data.subUnitId !== undefined) update.sub_unit_id = data.subUnitId;
+    if (data.name !== undefined) update.name = data.name;
+    if (data.capacity !== undefined) update.capacity = data.capacity;
+    if (data.brokenBeds !== undefined) update.broken_beds = data.brokenBeds;
+    if (data.brokenLockers !== undefined) update.broken_lockers = data.brokenLockers;
+    await supabase.from("barracks").update(update as any).eq("id", id);
+    await load();
+  };
+
+  const deleteBarracks = async (id: string) => {
+    await supabase.from("barracks").delete().eq("id", id);
+    await load();
+  };
+
+  return (
+    <BarracksContext.Provider value={{ barracks, addBarracks, updateBarracks, deleteBarracks }}>
+      {children}
+    </BarracksContext.Provider>
+  );
+};
+
+export const useBarracks = () => {
+  const ctx = useContext(BarracksContext);
+  if (!ctx) throw new Error("useBarracks must be used within BarracksProvider");
+  return ctx;
+};

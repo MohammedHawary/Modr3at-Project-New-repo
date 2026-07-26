@@ -1,0 +1,1 @@
+ALTER TABLE public.phases ADD COLUMN IF NOT EXISTS selection_tested_count integer NOT NULL DEFAULT 0;

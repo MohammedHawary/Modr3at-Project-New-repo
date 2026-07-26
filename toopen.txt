@@ -1,0 +1,7 @@
+- start front
+cd FrontEnd  => عشان تخش جوا الملف 
+npm run dev
+
+- start back
+cd  BackEnd
+npm run start:prod

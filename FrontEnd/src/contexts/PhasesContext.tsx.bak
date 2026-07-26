@@ -1,0 +1,167 @@
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { callRpc } from "@/lib/rpc";
+
+export interface Phase {
+  id: string;
+  name: string;
+  year: string;
+  status: "active" | "ended";
+  expectedCount: number;
+  createdAt: string;
+  endedAt?: string;
+  selectionTestedCount?: number;
+}
+
+interface PhasesContextType {
+  phases: Phase[];
+  activePhase: Phase | null;
+  addPhase: (name: string, year: string, expectedCount: number) => Promise<{ success: boolean; error?: string }>;
+  updatePhaseExpectedCount: (id: string, count: number) => void;
+  endPhase: (id: string) => void;
+  reopenPhase: (id: string) => void;
+  deletePhase: (id: string) => Promise<{ success: boolean; error?: string; deletedSoldiers?: number }>;
+  selectedPhaseId: string | null;
+  setSelectedPhaseId: (id: string | null) => void;
+  isViewingArchived: boolean;
+  weapons: string[];
+  addWeapon: (name: string) => void;
+  removeWeapon: (name: string) => void;
+  specializations: string[];
+  addSpecialization: (name: string) => void;
+  removeSpecialization: (name: string) => void;
+  transferUnits: string[];
+  addTransferUnit: (name: string) => void;
+  removeTransferUnit: (name: string) => void;
+  reloadPhases: () => Promise<void>;
+}
+
+const PhasesContext = createContext<PhasesContextType | null>(null);
+
+export const PhasesProvider = ({ children }: { children: ReactNode }) => {
+  const [phases, setPhases] = useState<Phase[]>([]);
+  const [selectedPhaseId, setSelectedPhaseId] = useState<string | null>(null);
+  const [weapons, setWeapons] = useState<string[]>([]);
+  const [specializations, setSpecializations] = useState<string[]>([]);
+  const [transferUnits, setTransferUnits] = useState<string[]>([]);
+
+  const loadPhases = useCallback(async () => {
+    const { data } = await supabase.from("phases").select("*");
+    if (data) setPhases(data.map((p: any) => ({
+      id: p.id, name: p.name, year: p.year, status: p.status as Phase["status"],
+      expectedCount: p.expected_count, createdAt: p.created_at, endedAt: p.ended_at || undefined,
+      selectionTestedCount: p.selection_tested_count ?? 0,
+    })));
+  }, []);
+
+  const loadWeapons = useCallback(async () => {
+    const { data } = await supabase.from("weapons").select("name");
+    if (data) setWeapons(data.map(w => w.name));
+  }, []);
+
+  const loadSpecializations = useCallback(async () => {
+    const { data } = await supabase.from("specializations").select("name");
+    if (data) setSpecializations(data.map(s => s.name));
+  }, []);
+
+  const loadTransferUnits = useCallback(async () => {
+    const { data } = await supabase.from("transfer_units").select("name");
+    if (data) setTransferUnits(data.map(t => t.name));
+  }, []);
+
+  useEffect(() => { loadPhases(); loadWeapons(); loadSpecializations(); loadTransferUnits(); }, [loadPhases, loadWeapons, loadSpecializations, loadTransferUnits]);
+
+  const activePhase = phases.find(p => p.status === "active") || null;
+
+  useEffect(() => {
+    if (!selectedPhaseId && activePhase) setSelectedPhaseId(activePhase.id);
+  }, [activePhase, selectedPhaseId]);
+
+  // Server-side validated phase creation
+  const addPhase = async (name: string, year: string, expectedCount: number): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const result = await callRpc<{ success: boolean; error?: string; id?: string }>("create_phase_if_allowed", {
+        p_name: name, p_year: year, p_expected_count: expectedCount
+      });
+      if (result?.success && result.id) setSelectedPhaseId(result.id);
+      await loadPhases();
+      return result || { success: false, error: "Unknown error" };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  };
+
+  const updatePhaseExpectedCount = async (id: string, count: number) => {
+    await supabase.from("phases").update({ expected_count: count }).eq("id", id);
+    await loadPhases();
+  };
+
+  const endPhase = async (id: string) => {
+    await supabase.from("phases").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", id);
+    await loadPhases();
+  };
+
+  const reopenPhase = async (id: string) => {
+    await supabase.from("phases").update({ status: "active", ended_at: null }).eq("id", id);
+    await loadPhases();
+  };
+
+  const deletePhase = async (id: string): Promise<{ success: boolean; error?: string; deletedSoldiers?: number }> => {
+    try {
+      const result = await callRpc<{ success: boolean; error?: string; deleted_soldiers?: number }>("delete_phase_cascade", { p_phase_id: id });
+      if (result?.success) {
+        if (selectedPhaseId === id) setSelectedPhaseId(null);
+        await loadPhases();
+        return { success: true, deletedSoldiers: result.deleted_soldiers };
+      }
+      return { success: false, error: result?.error || "خطأ غير معروف" };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  };
+
+  const addWeapon = async (name: string) => {
+    await supabase.from("weapons").insert({ name });
+    await loadWeapons();
+  };
+
+  const removeWeapon = async (name: string) => {
+    await supabase.from("weapons").delete().eq("name", name);
+    await loadWeapons();
+  };
+
+  const addTransferUnit = async (name: string) => {
+    await supabase.from("transfer_units").insert({ name });
+    await loadTransferUnits();
+  };
+
+  const removeTransferUnit = async (name: string) => {
+    await supabase.from("transfer_units").delete().eq("name", name);
+    await loadTransferUnits();
+  };
+
+  const addSpecialization = async (name: string) => {
+    await supabase.from("specializations").insert({ name });
+    await loadSpecializations();
+  };
+
+  const removeSpecialization = async (name: string) => {
+    await supabase.from("specializations").delete().eq("name", name);
+    await loadSpecializations();
+  };
+
+  const selectedPhase = phases.find(p => p.id === selectedPhaseId);
+  const isViewingArchived = selectedPhase ? selectedPhase.status === "ended" : false;
+
+  return (
+    <PhasesContext.Provider value={{ phases, activePhase, addPhase, updatePhaseExpectedCount, endPhase, reopenPhase, deletePhase, selectedPhaseId, setSelectedPhaseId, isViewingArchived, weapons, addWeapon, removeWeapon, specializations, addSpecialization, removeSpecialization, transferUnits, addTransferUnit, removeTransferUnit, reloadPhases: loadPhases }}>
+      {children}
+    </PhasesContext.Provider>
+  );
+};
+
+export const usePhases = () => {
+  const ctx = useContext(PhasesContext);
+  if (!ctx) throw new Error("usePhases must be used within PhasesProvider");
+  return ctx;
+};

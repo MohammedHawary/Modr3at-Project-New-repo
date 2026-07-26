@@ -1,0 +1,17 @@
+export const roles = [
+  "ADMIN",
+  "COMMANDER",
+  "OFFICER",
+  "VIEWER",
+  "PERSONNEL",
+  "MEDICAL",
+  "SECURITY",
+  "FITNESS",
+  "SUPPLIES",
+  "SHOOTING",
+  "LEADER",
+  "LEADER2",
+  "LITERACY",
+  "SOCIAL",
+  "UNIT",
+];

@@ -1,0 +1,15 @@
+export type LeaderTabId =
+  | "dashboard"
+  | "soldiers"
+  | "security"
+  | "medical"
+  | "fitness"
+  | "shooting"
+  | "punishments"
+  | "literacy"
+  | "social"
+  | "resources"
+  | "stats-numbers"
+  | "stats-charts"
+  | "reports"
+  | "settings";

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "mcp": {
+    "chrome-devtools": {
+      "type": "local",
+      "command": ["npx", "-y", "chrome-devtools-mcp@latest"],
+      "enabled": true,
+      "timeout": 30000
+    },
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "-y", "@playwright/mcp"],
+      "enabled": true,
+      "timeout": 30000
+    }
+  },
+
+  "provider": {
+    "nghimmo": {
+      "npm": "@ai-sdk/openai",
+      "name": "Nghimmo Codex",
+
+      "options": {
+        "baseURL": "https://api.nghimmo.com/v1",
+        "apiKey": "sk-21MewLYvW9o3sITeA2Eqe7lT1dk3uYwzP"
+      },
+
+      "models": {
+        "nghi/gpt-5.6-sol": {
+          "name": "Nghimmo GPT-5.6 Sol"
+        },
+        "nghi/gpt-5.6-terra": {
+          "name": "Nghimmo GPT-5.6 Terra"
+        },
+        "nghi/gpt-5.6-luna": {
+          "name": "Nghimmo GPT-5.6 Luna"
+        },
+        "nghi/codex-auto-review": {
+          "name": "Nghimmo Auto Review"
+        }
+      }
+    }
+  },
+
+  "permission": {
+    "edit": "allow",
+    "bash": "allow",
+    "webfetch": "deny",
+    "external_directory": "deny"
+  }
+}

@@ -6,9 +6,6 @@ BackEnd/.git/
 FrontEnd/.git/
 
 # Environment files
-.env
-.env.*
-!.env.example
 
 # Node
 node_modules/

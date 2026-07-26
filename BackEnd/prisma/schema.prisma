@@ -1,0 +1,753 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  militaryId String   @unique @map("military_id")
+  username   String   @unique
+  label      String
+  password   String
+  role       UserRole
+  userType   UserType @default(UNIT)
+  unitId     Int?     @map("unit_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  jwtVersion Int      @default(0) @map("jwt_version")
+  unit       Unit?    @relation(fields: [unitId], references: [id])
+
+  @@index([role])
+  @@index([userType])
+  @@index([unitId])
+  @@index([militaryId])
+  @@index([username])
+  @@map("users")
+}
+
+model Unit {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  commander   String?
+  description String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+  soldiers    Soldier[]
+  subUnits    SubUnit[]
+  users       User[]
+
+  @@map("units")
+}
+
+model SubUnit {
+  id          Int                @id @default(autoincrement())
+  unitId      Int                @map("unit_id")
+  name        String
+  type        SubUnitType        @default(PLATOON)
+  commander   String?
+  description String?
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  barracks    Barracks[]
+  bathrooms   Bathroom[]
+  brokenItems CustomBrokenItem[]
+  soldiers    Soldier[]
+  unit        Unit               @relation(fields: [unitId], references: [id])
+
+  @@unique([unitId, name])
+  @@index([unitId])
+  @@map("sub_units")
+}
+
+model Phase {
+  id                   Int         @id @default(autoincrement())
+  name                 String
+  year                 String
+  status               PhaseStatus @default(ACTIVE)
+  expectedCount        Int         @default(0) @map("expected_count")
+  selectionTestedCount Int         @default(0) @map("selection_tested_count")
+  endedAt              DateTime?   @map("ended_at")
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
+  soldiers             Soldier[]
+
+  @@unique([name, year])
+  @@index([year])
+  @@index([status])
+  @@map("phases")
+}
+
+model Barracks {
+  id            Int       @id @default(autoincrement())
+  subUnitId     Int       @map("sub_unit_id")
+  name          String
+  capacity      Int       @default(0)
+  brokenBeds    Int       @default(0) @map("broken_beds")
+  brokenLockers Int       @default(0) @map("broken_lockers")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  subUnit       SubUnit   @relation(fields: [subUnitId], references: [id])
+  soldiers      Soldier[]
+  resourceItems BarracksResourceItem[]
+
+  @@index([subUnitId])
+  @@map("barracks")
+}
+
+model BarracksResourceItem {
+  id           Int      @id @default(autoincrement())
+  barracksId   Int      @map("barracks_id")
+  name         String
+  workingCount Int      @default(0) @map("working_count")
+  brokenCount  Int      @default(0) @map("broken_count")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  barracks     Barracks @relation(fields: [barracksId], references: [id], onDelete: Cascade)
+
+  @@index([barracksId])
+  @@unique([barracksId, name])
+  @@map("barracks_resource_items")
+}
+
+model Bathroom {
+  id            Int                    @id @default(autoincrement())
+  subUnitId     Int                    @map("sub_unit_id")
+  name          String
+  sinksTotal    Int                    @default(0) @map("sinks_total")
+  sinksBroken   Int                    @default(0) @map("sinks_broken")
+  toiletsTotal  Int                    @default(0) @map("toilets_total")
+  toiletsBroken Int                    @default(0) @map("toilets_broken")
+  urinalsTotal  Int                    @default(0) @map("urinals_total")
+  urinalsBroken Int                    @default(0) @map("urinals_broken")
+  createdAt     DateTime               @default(now()) @map("created_at")
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+  subUnit       SubUnit                @relation(fields: [subUnitId], references: [id])
+  resourceItems BathroomResourceItem[]
+
+  @@index([subUnitId])
+  @@map("bathrooms")
+}
+
+model BathroomResourceItem {
+  id           Int      @id @default(autoincrement())
+  bathroomId   Int      @map("bathroom_id")
+  name         String
+  workingCount Int      @default(0) @map("working_count")
+  brokenCount  Int      @default(0) @map("broken_count")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  bathroom     Bathroom @relation(fields: [bathroomId], references: [id], onDelete: Cascade)
+
+  @@index([bathroomId])
+  @@unique([bathroomId, name])
+  @@map("bathroom_resource_items")
+}
+
+model CustomBrokenItem {
+  id        Int      @id @default(autoincrement())
+  subUnitId Int      @map("sub_unit_id")
+  name      String
+  total     Int      @default(0)
+  broken    Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  subUnit   SubUnit  @relation(fields: [subUnitId], references: [id])
+
+  @@index([subUnitId])
+  @@map("custom_broken_items")
+}
+
+model Soldier {
+  id                   Int                    @id @default(autoincrement())
+  militaryNumber       String                 @map("military_number")
+  name                 String
+  registryNumber       String                 @default("") @map("registry_number")
+  phaseId              Int?                   @map("phase_id")
+  unitId               Int?                   @map("unit_id")
+  subUnitId            Int?                   @map("sub_unit_id")
+  barracksId           Int?                   @map("barracks_id")
+  governorate          Government?
+  maritalStatus        MaritalStatus          @default(SINGLE) @map("marital_status")
+  religion             Religion               @default(MUSLIM)
+  economicStatus       EconomicStatus         @default(MEDIUM) @map("economic_status")
+  qualification        Qualification          @default(NORMAL) @map("qualification")
+  specializationId     Int?                   @map("specialization_id")
+  weaponId             Int?                   @map("weapon_id")
+  attendanceTypeId     Int?                   @map("attendance_type_id")
+  subAttendanceTypeId  Int?                   @map("sub_attendance_type_id")
+  arrivalDate          DateTime               @default(now()) @map("arrival_date")
+  transferDate         DateTime?              @map("transfer_date")
+  transferUnitId       Int?                   @map("transfer_unit_id")
+  createdAt            DateTime               @default(now()) @map("created_at")
+  updatedAt            DateTime               @updatedAt @map("updated_at")
+  bloodDonations       BloodDonationSoldier[]
+  dismissalRecords     DismissalRecord[]
+  fitnessTests         FitnessTest[]
+  literacyEnrollments  LiteracyEnrollment[]
+  medicalVisits        MedicalVisit[]
+  punishmentRecords    PunishmentRecord[]
+  securityRecords      SecurityRecord?
+  serumAdministrations SerumSoldier[]
+  shootingTests        ShootingTest[]
+  socialRecords        SoldierSocialRecord[]
+  barracks             Barracks?              @relation(fields: [barracksId], references: [id])
+  phase                Phase?                 @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  specialization       Specialization?        @relation(fields: [specializationId], references: [id])
+  weapon               Weapon?                @relation(fields: [weaponId], references: [id])
+  transferUnit         TransferUnit?          @relation(fields: [transferUnitId], references: [id])
+  attendanceType       AttendanceType?        @relation(fields: [attendanceTypeId], references: [id])
+  subAttendanceType    SubAttendanceType?     @relation(fields: [subAttendanceTypeId], references: [id])
+  subUnit              SubUnit?               @relation(fields: [subUnitId], references: [id])
+  unit                 Unit?                  @relation(fields: [unitId], references: [id])
+  supplyDistributions  SupplyDistribution[]
+
+  @@index([phaseId])
+  @@index([unitId])
+  @@index([subUnitId])
+  @@index([barracksId])
+  @@index([attendanceTypeId])
+  @@index([militaryNumber])
+  @@unique([phaseId, militaryNumber])
+  @@unique([phaseId, registryNumber])
+  @@index([name])
+  @@map("soldiers")
+}
+
+model AttendanceType {
+  id                 Int                 @id @default(autoincrement())
+  name               String              @unique
+  color              String              @default("#000000")
+  affectsStrength    Boolean             @default(true) @map("affects_strength")
+  sortOrder          Int                 @default(0) @map("sort_order")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  subAttendanceTypes SubAttendanceType[]
+  soldiers           Soldier[]
+
+  @@map("attendance_types")
+}
+
+model SubAttendanceType {
+  id               Int            @id @default(autoincrement())
+  name             String
+  attendanceTypeId Int
+  color            String         @default("#000000")
+  sortOrder        Int            @default(0) @map("sort_order")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  soldiers         Soldier[]
+  attendanceType   AttendanceType @relation(fields: [attendanceTypeId], references: [id])
+
+  @@unique([name, attendanceTypeId])
+  @@map("sub_attendance_types")
+}
+
+model Specialization {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  soldiers  Soldier[]
+
+  @@map("specializations")
+}
+
+model Weapon {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  soldiers  Soldier[]
+
+  @@map("weapons")
+}
+
+model TransferUnit {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  soldiers  Soldier[]
+
+  @@map("transfer_units")
+}
+
+model FitnessTest {
+  id                     Int      @id @default(autoincrement())
+  soldierId              Int      @map("soldier_id")
+  date                   DateTime
+  pullUps                Int      @default(0) @map("pull_ups")
+  pullUpsPercent         Float?   @map("pull_ups_percent")
+  pushUps                Int      @default(0) @map("push_ups")
+  pushUpsPercent         Float?   @map("push_ups_percent")
+  modifiedPushUps        Int      @default(0) @map("modified_push_ups")
+  modifiedPushUpsPercent Float?   @map("modified_push_ups_percent")
+  sitUps                 Int      @default(0) @map("sit_ups")
+  sitUpsPercent          Float?   @map("sit_ups_percent")
+  runTimeSeconds         Int      @default(0) @map("run_time_seconds")
+  runPercent             Float?   @map("run_percent")
+  overallPercent         Float?   @map("overall_percent")
+  notes                  String?
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+  soldier                Soldier  @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+
+  @@index([soldierId, date(sort: Desc)])
+  @@index([date])
+  @@map("fitness_tests")
+}
+
+model ShootingType {
+  id                  Int            @id @default(autoincrement())
+  name                String
+  maxScore            Int            @default(100) @map("max_score")
+  scoreRanges         Json           @map("score_ranges")
+  isTrainingAuthority Boolean        @default(false) @map("is_training_authority")
+  sortOrder           Int            @default(0) @map("sort_order")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
+  shootingTests       ShootingTest[]
+
+  @@map("shooting_types")
+}
+
+model ShootingTest {
+  id             Int          @id @default(autoincrement())
+  soldierId      Int          @map("soldier_id")
+  shootingTypeId Int          @map("shooting_type_id")
+  date           DateTime
+  score          Int          @default(0)
+  notes          String?
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  shootingType   ShootingType @relation(fields: [shootingTypeId], references: [id])
+  soldier        Soldier      @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+
+  @@index([soldierId, date(sort: Desc)])
+  @@index([shootingTypeId])
+  @@index([date])
+  @@map("shooting_tests")
+}
+
+model MedicalVisit {
+  id            Int        @id @default(autoincrement())
+  soldierId     Int        @map("soldier_id")
+  date          DateTime
+  clinic        ClinicType
+  diagnosis     String     @default("")
+  treatment     String     @default("")
+  hospital      String?    @default("") @map("hospital")
+  procedure     String?    @default("") @map("procedure")
+  medicalStatus String?    @default("") @map("medical_status")
+  notes         String?
+  externalNotes String?    @map("external_notes")
+  emergencyNotes String?   @map("emergency_notes")
+  committeeNotes String?   @map("committee_notes")
+  resultTreatment     String? @default("") @map("result_treatment")
+  resultProcedure     String? @default("") @map("result_procedure")
+  resultMedicalStatus String? @default("") @map("result_medical_status")
+  resultNotes         String? @map("result_notes")
+  referredTo    String?    @map("referred_to")
+  referralDate  DateTime?  @map("referral_date")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  soldier       Soldier    @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+
+  @@index([soldierId, clinic, date])
+  @@index([clinic])
+  @@index([date])
+  @@map("medical_visits")
+}
+
+model BloodDonationRecord {
+  id        Int                    @id @default(autoincrement())
+  date      DateTime
+  notes     String?
+  createdAt DateTime               @default(now()) @map("created_at")
+  updatedAt DateTime               @updatedAt @map("updated_at")
+  soldiers  BloodDonationSoldier[]
+
+  @@index([date])
+  @@map("blood_donation_records")
+}
+
+model BloodDonationSoldier {
+  id         Int                 @id @default(autoincrement())
+  donationId Int                 @map("donation_id")
+  soldierId  Int                 @map("soldier_id")
+  createdAt  DateTime            @default(now()) @map("created_at")
+  updatedAt  DateTime            @updatedAt @map("updated_at")
+  donation   BloodDonationRecord @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  soldier    Soldier             @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+
+  @@unique([donationId, soldierId])
+  @@index([donationId])
+  @@index([soldierId])
+  @@map("blood_donation_soldiers")
+}
+
+model SerumRecord {
+  id        Int            @id @default(autoincrement())
+  date      DateTime
+  serumType String         @map("serum_type")
+  notes     String?
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  soldiers  SerumSoldier[]
+
+  @@index([date])
+  @@index([serumType])
+  @@map("serum_records")
+}
+
+model SerumSoldier {
+  id        Int         @id @default(autoincrement())
+  serumId   Int         @map("serum_id")
+  soldierId Int         @map("soldier_id")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+  serum     SerumRecord @relation(fields: [serumId], references: [id], onDelete: Cascade)
+  soldier   Soldier     @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+
+  @@unique([serumId, soldierId])
+  @@index([serumId])
+  @@index([soldierId])
+  @@map("serum_soldiers")
+}
+
+model SerumType {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("serum_types")
+}
+
+model PunishmentType {
+  id        Int                @id @default(autoincrement())
+  name      String             @unique
+  sortOrder Int                @default(0) @map("sort_order")
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+  records   PunishmentRecord[]
+
+  @@map("punishment_types")
+}
+
+model PunishmentRecord {
+  id               Int            @id @default(autoincrement())
+  soldierId        Int            @map("soldier_id")
+  date             DateTime
+  punishmentTypeId Int            @map("punishment_type_id")
+  reason           String
+  notes            String?
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  soldier          Soldier        @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+  punishmentType   PunishmentType @relation(fields: [punishmentTypeId], references: [id])
+
+  @@index([soldierId, date(sort: Desc)])
+  @@index([date])
+  @@map("punishment_records")
+}
+
+model DismissalRecord {
+  id            Int       @id @default(autoincrement())
+  soldierId     Int       @map("soldier_id")
+  scheduledDate DateTime  @map("scheduled_date")
+  reason        String
+  result        String?
+  resultDate    DateTime? @map("result_date")
+  notes         String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+  soldier       Soldier   @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+
+  @@index([soldierId])
+  @@index([scheduledDate])
+  @@map("dismissal_records")
+}
+
+model SecurityRecord {
+  id        Int            @id @default(autoincrement())
+  soldierId Int            @unique @map("soldier_id")
+  status    SecurityStatus
+  notes     String
+  updatedBy String?        @map("updated_by")
+  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at")
+  soldier   Soldier        @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("security_records")
+}
+
+model LiteracyCourse {
+  id          Int                  @id @default(autoincrement())
+  name        String
+  description String
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @default(now()) @updatedAt @map("updated_at")
+  enrollments LiteracyEnrollment[]
+
+  @@map("literacy_courses")
+}
+
+model LiteracyEnrollment {
+  id                  Int                      @id @default(autoincrement())
+  soldierId           Int                      @map("soldier_id")
+  courseId            Int                      @map("course_id")
+  readingLevel        LiteracyLevel            @default(ILLITERATE) @map("reading_level")
+  writingLevel        LiteracyLevel            @default(ILLITERATE) @map("writing_level")
+  readingWritingLevel LiteracyLevel            @default(ILLITERATE) @map("reading_writing_level")
+  status              LiteracyEnrollmentStatus @default(ENROLLED)
+  enrolledAt          DateTime                 @default(now()) @map("enrolled_at")
+  course              LiteracyCourse           @relation(fields: [courseId], references: [id])
+  soldier             Soldier                  @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+  progress            LiteracyProgress[]
+
+  @@index([soldierId])
+  @@index([courseId])
+  @@map("literacy_enrollments")
+}
+
+model LiteracyProgress {
+  id           Int                @id @default(autoincrement())
+  enrollmentId Int                @map("enrollment_id")
+  date         DateTime
+  step         String
+  score        Int                @default(0)
+  maxScore     Int                @default(100) @map("max_score")
+  notes        String?
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+  enrollment   LiteracyEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, date(sort: Desc)])
+  @@index([enrollmentId])
+  @@map("literacy_progress")
+}
+
+model SupplyItem {
+  id            Int                  @id @default(autoincrement())
+  name          String               @unique
+  sortOrder     Int                  @default(0) @map("sort_order")
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+  distributions SupplyDistribution[]
+
+  @@map("supply_items")
+}
+
+model SupplyDistribution {
+  id            Int        @id @default(autoincrement())
+  soldierId     Int        @map("soldier_id")
+  supplyItemId  Int        @map("supply_item_id")
+  distributed   Boolean    @default(false)
+  distributedAt DateTime?  @map("distributed_at")
+  notes         String?
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  soldier       Soldier    @relation(fields: [soldierId], references: [id], onDelete: Cascade)
+  supplyItem    SupplyItem @relation(fields: [supplyItemId], references: [id])
+
+  @@index([supplyItemId, distributed, distributedAt(sort: Desc)])
+  @@index([soldierId])
+  @@index([distributed])
+  @@map("supply_distributions")
+}
+
+model SiteContent {
+  id      Int  @id @default(1)
+  content Json @default("{}")
+
+  @@map("site_content")
+}
+
+model SiteImages {
+  id     Int  @id @default(1)
+  images Json @default("{}")
+
+  @@map("site_images")
+}
+
+model ThemeColor {
+  id     Int  @id @default(1)
+  colors Json @default("{}")
+
+  @@map("theme_colors")
+}
+
+model UserThemePreference {
+  userId       Int   @id @map("user_id")
+  colors       Json?
+  designTokens Json? @map("design_tokens")
+
+  @@map("user_theme_preferences")
+}
+
+model MedicalSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  items     Json     @default("{}")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("medical_settings")
+}
+
+enum UserType {
+  SYSTEM
+  UNIT
+}
+
+enum UserRole {
+  ADMIN
+  COMMANDER
+  OFFICER
+  VIEWER
+  PERSONNEL
+  MEDICAL
+  SECURITY
+  FITNESS
+  SUPPLIES
+  SHOOTING
+  LEADER
+  LEADER2
+  LITERACY
+  SOCIAL
+  UNIT
+}
+
+enum PhaseStatus {
+  ACTIVE
+  ENDED
+}
+
+enum MaritalStatus {
+  SINGLE  @map("أعزب")
+  MARRIED @map("متزوج")
+}
+
+enum Religion {
+  MUSLIM    @map("مسلم")
+  CHRISTIAN @map("مسيحى")
+}
+
+enum EconomicStatus {
+  LOW    @map("منخفض")
+  MEDIUM @map("متوسط")
+  HIGH   @map("مرتفع")
+}
+
+enum Qualification {
+  HIGH          @map("عالي")
+  ABOVE_AVERAGE @map("فوق المتوسط")
+  AVERAGE       @map("متوسط")
+  NORMAL        @map("عادة")
+}
+
+enum Government {
+  CAIRO          @map("القاهره")
+  GIZA           @map("الجيزه")
+  ALEXANDRIA     @map("الاسكندريه")
+  DAMIETTA       @map("دمياط")
+  DAKAHLIA       @map("الدقهليه")
+  BEHEIRA        @map("البحيره")
+  KAFR_EL_SHEIKH @map("كفر الشيخ")
+  MONUFIA        @map("المنوفيه")
+  GHARBIA        @map("الغربيه")
+  SHARQIA        @map("الشرقيه")
+  ISMAILIA       @map("الاسماعيليه")
+  PORT_SAID      @map("بورسعيد")
+  SUEZ           @map("السويس")
+  QALYUBIA       @map("القليوبيه")
+  FAYOUM         @map("الفيوم")
+  BENI_SUEF      @map("بني سويف")
+  MINYA          @map("المنيا")
+  ASSIUT         @map("اسيوط")
+  SOHAG          @map("سوهاج")
+  QENA           @map("قنا")
+  LUXOR          @map("الاقصر")
+  ASWAN          @map("اسوان")
+  RED_SEA        @map("البحر الاحمر")
+  MATROUH        @map("مطروح")
+  NEW_VALLEY     @map("الوادي الجديد")
+  NORTH_SINAI    @map("شمال سيناء")
+  SOUTH_SINAI    @map("جنوب سيناء")
+}
+
+enum SubUnitType {
+  PLATOON
+  COMPANY
+  BATTALION
+  BRIGADE
+  DIVISION
+  SPECIAL
+}
+
+enum SecurityStatus {
+  CLEAR
+  UNDER_REVIEW
+  RESTRICTED
+  CLEARED_WITH_NOTES
+}
+
+enum ClinicType {
+  internal_clinic
+  external_clinic
+  emergancy_clinic
+  lgna_olia_clinic
+}
+
+enum LiteracyLevel {
+  ILLITERATE
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  LITERATE
+}
+
+enum LiteracyEnrollmentStatus {
+  ENROLLED
+  IN_PROGRESS
+  COMPLETED
+  DROPPED
+  SUSPENDED
+}
+
+model SocialStatusType {
+  id          Int                   @id @default(autoincrement())
+  name        String                @unique
+  description String?
+  isCritical  Boolean               @default(false) @map("is_critical")
+  sortOrder   Int                   @default(0) @map("sort_order")
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+  records     SoldierSocialRecord[]
+
+  @@map("social_status_types")
+}
+
+model SoldierSocialRecord {
+  id                 Int              @id @default(autoincrement())
+  soldierId          Int              @map("soldier_id")
+  socialStatusTypeId Int              @map("social_status_type_id")
+  date               DateTime
+  notes              String?
+  createdBy          String?          @map("created_by")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  socialStatusType   SocialStatusType @relation(fields: [socialStatusTypeId], references: [id])
+  soldier            Soldier          @relation(fields: [soldierId], references: [id])
+
+  @@index([soldierId])
+  @@index([socialStatusTypeId])
+  @@map("soldier_social_records")
+}

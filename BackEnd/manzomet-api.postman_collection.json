@@ -1,0 +1,398 @@
+{
+  "info": {
+    "name": "Manzomet API - Port 3002",
+    "description": "API collection based on فوج الأفراد documentation. Base URL: http://11.0.0.10:3002/api/v1. Note: Some endpoints from the original doc are not implemented in NestJS.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://11.0.0.10:3002/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Soldiers (Available)",
+      "item": [
+        {
+          "name": "1.1 GET List Soldiers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/soldiers?page=1&limit=10",
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 GET Soldier by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/soldiers/:id"
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 CREATE Soldier",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/soldiers",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"أحمد علي\",\n  \"militaryNumber\": \"MIL-2026-9999\",\n  \"registryNumber\": \"REG-9999\",\n  \"unitId\": 1,\n  \"weapon\": \"بندقية آلية AK-47\",\n  \"specialization\": \"مشاة\",\n  \"religion\": \"MUSLIM\",\n  \"governorate\": \"القاهرة\",\n  \"maritalStatus\": \"SINGLE\",\n  \"phaseId\": 1,\n  \"subUnitId\": 1,\n  \"barracksId\": 1,\n  \"economicStatus\": \"MEDIUM\",\n  \"attendance\": \"PRESENT\",\n  \"subAttendanceTypeId\": 1\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 UPDATE Soldier",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/soldiers/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"أحمد محمد\",\n  \"attendance\": \"PRESENT\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.5 DELETE Soldier",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/soldiers/:id"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Phases (Available)",
+      "item": [
+        {
+          "name": "2.1 GET List Phases",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/phases"
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 GET Phase by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/phases/:id"
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 CREATE Phase",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/phases",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"دفعة جديدة\",\n  \"year\": \"2027\",\n  \"expectedCount\": 200\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.4 UPDATE Phase (expectedCount, status)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/phases/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedCount\": 250,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.5 End Phase (Set status to ENDED)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/phases/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ENDED\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.6 DELETE Phase (Cascade)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/phases/:id"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Units (Available)",
+      "item": [
+        {
+          "name": "3.1 GET Units",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/units"
+          },
+          "response": []
+        },
+        {
+          "name": "3.2 GET Sub-Units",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sub-units"
+          },
+          "response": []
+        },
+        {
+          "name": "3.3 GET Barracks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/barracks"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Attendance Types (Available)",
+      "item": [
+        {
+          "name": "4.1 GET Attendance Types",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/attendance-types"
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 CREATE Attendance Type",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/attendance-types",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"تكليف خارجي\",\n  \"affectsStrength\": false,\n  \"color\": \"#6b7280\",\n  \"sortOrder\": 5\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.3 UPDATE Attendance Type",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/attendance-types/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"نوع جديد\",\n  \"color\": \"#999999\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.4 DELETE Attendance Type",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/attendance-types/:id"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Sub Attendance Types (Available)",
+      "item": [
+        {
+          "name": "5.1 GET Sub Attendance Types",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sub-attendance-types"
+          },
+          "response": []
+        },
+        {
+          "name": "5.2 GET Sub Attendance Type by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sub-attendance-types/:id"
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 CREATE Sub Attendance Type",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sub-attendance-types",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"مأمورية\",\n  \"attendanceTypeId\": 1,\n  \"color\": \"#3b82f6\",\n  \"sortOrder\": 1\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.4 UPDATE Sub Attendance Type",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/sub-attendance-types/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"مأمورية مشتركة\",\n  \"color\": \"#1d4ed\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.5 DELETE Sub Attendance Type",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/sub-attendance-types/:id"
+          },
+          "response": []
+        },
+        {
+          "name": "5.6 GET Sub Attendance Types by Attendance Type",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sub-attendance-types/by-attendance-type/:attendanceTypeId"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Additional Modules (Available)",
+      "item": [
+        {
+          "name": "6.1 GET Weapons",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/weapons"
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 GET Specializations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/specializations"
+          },
+          "response": []
+        },
+        {
+          "name": "6.3 GET Transfer Units",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transfer-units"
+          },
+          "response": []
+        },
+        {
+          "name": "6.4 GET Medical Visits",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/medical-visits"
+          },
+          "response": []
+        },
+        {
+          "name": "6.5 GET Fitness Tests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/fitness-tests"
+          },
+          "response": []
+        },
+        {
+          "name": "6.6 GET Shooting Tests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/shooting-tests"
+          },
+          "response": []
+        },
+        {
+          "name": "6.7 GET Security Records",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/security-records"
+          },
+          "response": []
+        },
+        {
+          "name": "6.8 GET Punishment Records",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/punishment-records"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

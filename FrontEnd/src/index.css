@@ -1,0 +1,497 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Local Fonts - Cairo & Tajawal */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/cairo-arabic-400-normal.woff2') format('woff2'),
+       url('/fonts/cairo-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/cairo-arabic-600-normal.woff2') format('woff2'),
+       url('/fonts/cairo-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/cairo-arabic-700-normal.woff2') format('woff2'),
+       url('/fonts/cairo-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/cairo-arabic-900-normal.woff2') format('woff2'),
+       url('/fonts/cairo-latin-900-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/tajawal-arabic-400-normal.woff2') format('woff2'),
+       url('/fonts/tajawal-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/tajawal-arabic-500-normal.woff2') format('woff2'),
+       url('/fonts/tajawal-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/tajawal-arabic-700-normal.woff2') format('woff2'),
+       url('/fonts/tajawal-latin-700-normal.woff2') format('woff2');
+}
+
+
+@layer base {
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 15%;
+
+    --primary: 38 80% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 20%;
+
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 15%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 38 80% 45%;
+
+    --radius: 0.75rem;
+
+    --military-olive: 0 0% 88%;
+    --military-khaki: 0 0% 70%;
+    --military-gold: 38 80% 45%;
+    --military-dark: 0 0% 96%;
+    --military-surface: 0 0% 98%;
+
+    --sidebar-background: 0 0% 97%;
+    --sidebar-foreground: 0 0% 15%;
+    --sidebar-primary: 38 80% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 93%;
+    --sidebar-accent-foreground: 0 0% 15%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 38 80% 45%;
+
+    --font-heading: 'Cairo', sans-serif;
+    --font-body: 'Tajawal', sans-serif;
+  }
+
+  .dark {
+    --background: 120 8% 6%;
+    --foreground: 45 20% 92%;
+
+    --card: 120 6% 10%;
+    --card-foreground: 45 20% 92%;
+
+    --popover: 120 6% 10%;
+    --popover-foreground: 45 20% 92%;
+
+    --primary: 45 80% 55%;
+    --primary-foreground: 120 8% 6%;
+
+    --secondary: 90 20% 18%;
+    --secondary-foreground: 45 20% 90%;
+
+    --muted: 120 5% 15%;
+    --muted-foreground: 90 10% 55%;
+
+    --accent: 90 40% 28%;
+    --accent-foreground: 45 20% 95%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 90 10% 18%;
+    --input: 90 10% 18%;
+    --ring: 45 80% 55%;
+
+    --military-olive: 90 30% 22%;
+    --military-khaki: 40 30% 45%;
+    --military-gold: 45 80% 55%;
+    --military-dark: 120 8% 4%;
+    --military-surface: 120 6% 12%;
+
+    --sidebar-background: 120 8% 4%;
+    --sidebar-foreground: 45 20% 90%;
+    --sidebar-primary: 45 80% 55%;
+    --sidebar-primary-foreground: 120 8% 6%;
+    --sidebar-accent: 90 20% 18%;
+    --sidebar-accent-foreground: 45 20% 90%;
+    --sidebar-border: 90 10% 18%;
+    --sidebar-ring: 45 80% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+
+  select {
+    color-scheme: light;
+  }
+
+  .dark select {
+    color-scheme: dark;
+  }
+
+  select option,
+  select optgroup {
+    background-color: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
+  }
+
+  select option:checked {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  select option:disabled {
+    color: hsl(var(--muted-foreground));
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.5);
+  }
+}
+
+@layer utilities {
+  .gradient-military {
+    background: linear-gradient(135deg, hsl(var(--military-dark)), hsl(var(--military-olive)), hsl(var(--military-dark)));
+  }
+
+  .gradient-gold {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--military-gold)), hsl(var(--primary)));
+    background-size: 200% 200%;
+    animation: shimmer-gold 4s ease-in-out infinite;
+  }
+
+  .gradient-gold-static {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--military-gold)));
+  }
+
+  .text-gradient-gold {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--military-gold)), hsl(var(--primary)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .shadow-military {
+    box-shadow: 
+      0 10px 40px -10px hsl(var(--background) / 0.5), 
+      0 0 30px hsl(var(--primary) / 0.08),
+      inset 0 1px 0 hsl(var(--primary) / 0.05);
+  }
+
+  .shadow-military-lg {
+    box-shadow: 
+      0 20px 60px -15px hsl(var(--background) / 0.6), 
+      0 0 50px hsl(var(--primary) / 0.1),
+      0 0 100px hsl(var(--primary) / 0.03);
+  }
+
+  .border-gold {
+    border-color: hsl(var(--military-gold) / 0.3);
+  }
+
+  .glow-gold {
+    box-shadow: 
+      0 0 20px hsl(var(--primary) / 0.15),
+      0 0 60px hsl(var(--primary) / 0.08);
+  }
+
+  .glow-gold-intense {
+    box-shadow: 
+      0 0 30px hsl(var(--primary) / 0.2),
+      0 0 80px hsl(var(--primary) / 0.1),
+      0 0 120px hsl(var(--primary) / 0.05);
+  }
+
+  .glass-card {
+    background: hsl(var(--card) / 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid hsl(var(--primary) / 0.1);
+  }
+
+  .glass-card-gold {
+    background: hsl(var(--card) / 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid hsl(var(--primary) / 0.25);
+  }
+
+  .divider-gold {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.6), transparent);
+  }
+
+  .text-shadow-glow {
+    text-shadow: 0 0 40px hsl(var(--primary) / 0.3), 0 0 80px hsl(var(--primary) / 0.1);
+  }
+}
+
+@keyframes shimmer-gold {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(40px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.4; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes gallery-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes gallery-scroll-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-gallery-scroll {
+  animation: gallery-scroll 40s linear infinite alternate;
+}
+
+.animate-gallery-scroll-reverse {
+  animation: gallery-scroll-reverse 40s linear infinite alternate;
+}
+
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+.animation-delay-200 { animation-delay: 0.2s; }
+.animation-delay-400 { animation-delay: 0.4s; }
+
+/* ── Print styles for soldier profile ── */
+@media print {
+  html,
+  body,
+  #root,
+  #root * {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  body * { visibility: hidden !important; }
+
+  .print-profile,
+  .print-profile * { visibility: visible !important; color: black !important; }
+
+  .print-profile {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    bottom: auto !important;
+    z-index: 99999 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    background: white !important;
+    color: black !important;
+  }
+
+  .print-profile .no-print,
+  .print-profile .no-print * { display: none !important; visibility: hidden !important; }
+
+  .print-profile .print-summary {
+    display: block !important;
+    margin-bottom: 8px !important;
+  }
+
+  .print-profile .print-content {
+    display: block !important;
+    max-width: 100% !important;
+    padding: 6mm !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+
+  .print-profile .print-content > div {
+    margin-bottom: 8px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid !important;
+  }
+
+  .print-profile .print-content h3 {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    margin-bottom: 6px !important;
+    color: black !important;
+    padding-bottom: 3px !important;
+    border-bottom: 2px solid #333 !important;
+  }
+
+  .print-profile .print-content h3 svg { width: 16px !important; height: 16px !important; }
+
+  .print-profile .print-personal-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  .print-profile .print-personal-grid > div {
+    padding: 4px 8px !important;
+    border: 1px solid #aaa !important;
+    border-radius: 3px !important;
+    background: #f5f5f5 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-profile .print-personal-grid p { font-size: 13px !important; margin: 0 !important; line-height: 1.3 !important; font-weight: 700 !important; color: black !important; }
+  .print-profile .print-personal-grid p:last-child { font-size: 11px !important; font-weight: 400 !important; color: #333 !important; }
+
+  .print-profile .print-section {
+    padding: 10px 12px !important;
+    margin-bottom: 6px !important;
+    border: 1px solid #999 !important;
+    border-radius: 5px !important;
+    background: white !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    box-shadow: none !important;
+  }
+
+  .print-profile .print-content .grid-cols-1,
+  .print-profile .print-content .md\:grid-cols-2 {
+    display: block !important;
+  }
+
+  .print-profile .print-content .grid-cols-1 > *,
+  .print-profile .print-content .md\:grid-cols-2 > * {
+    margin-bottom: 6px !important;
+  }
+
+  .print-profile .print-content .print-pair {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .print-profile .print-content .print-pair > * {
+    margin-bottom: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-profile .print-content .grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  .print-profile .print-item {
+    padding: 5px 8px !important;
+    border: 1px solid #ccc !important;
+    border-radius: 4px !important;
+    background: #fafafa !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-profile .print-item p,
+  .print-profile .print-item span,
+  .print-profile .print-item div { font-size: 13px !important; color: #222 !important; margin: 0 !important; line-height: 1.4 !important; }
+  .print-profile .print-item p:last-child { font-size: 14px !important; font-weight: 600 !important; color: black !important; }
+
+  .print-profile .print-content .grid { gap: 5px !important; }
+  .print-profile .print-content .flex { flex-wrap: wrap !important; gap: 4px !important; }
+
+  .print-profile .print-shoot-grid,
+  .print-profile .print-fit-grid,
+  .print-profile .print-med-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  .print-profile [class*="recharts"] { display: none !important; }
+
+  .print-profile [class*="Badge"],
+  .print-profile [data-slot="badge"] { font-size: 12px !important; padding: 2px 6px !important; line-height: 1.4 !important; }
+
+  @page { size: A4; margin: 8mm; }
+}

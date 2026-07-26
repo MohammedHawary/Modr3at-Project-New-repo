@@ -1,0 +1,16 @@
+[core]
+	repositoryformatversion = 0
+	filemode = false
+	bare = false
+	logallrefupdates = true
+	symlinks = false
+	ignorecase = true
+[remote "origin"]
+	url = https://github.com/mo7ammed7awary-dev/Modr3at-Project.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "master"]
+	remote = mohammed
+	merge = refs/heads/master
+[remote "mohammed"]
+	url = https://github.com/MohammedHawary/Modr3at-Project.git
+	fetch = +refs/heads/*:refs/remotes/mohammed/*

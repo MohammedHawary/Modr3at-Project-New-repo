@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phase Backup Download Test</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 2rem;
+        max-width: 600px;
+      }
+      button {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      #progress-container {
+        margin-top: 1rem;
+        display: none;
+      }
+      #progress-bar {
+        width: 100%;
+        height: 20px;
+        background: #eee;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      #progress-fill {
+        height: 100%;
+        width: 0%;
+        background: #4caf50;
+        transition: width 0.2s;
+      }
+      #status {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        color: #666;
+      }
+      .log {
+        margin-top: 1rem;
+        padding: 0.5rem;
+        background: #f5f5f5;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.8rem;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Phase Backup Download Test</h1>
+    <p>Test the streaming download endpoint for phase backups.</p>
+
+    <label> Phase ID: <input type="number" id="phase-id" value="1" min="1" /> </label>
+    <br /><br />
+    <label>
+      API URL: <input type="text" id="api-url" value="http://11.0.0.10:3002" style="width: 300px" />
+    </label>
+    <br /><br />
+    <label>
+      Bearer Token:
+      <input
+        type="password"
+        id="bearer-token"
+        placeholder="Paste your JWT token here"
+        style="width: 100%; margin-top: 0.5rem"
+      />
+    </label>
+    <br /><br />
+    <button id="download-btn">Download Phase Backup</button>
+
+    <div id="progress-container">
+      <div id="progress-bar"><div id="progress-fill"></div></div>
+      <div id="status">Starting...</div>
+    </div>
+
+    <div id="log" class="log"></div>
+
+    <script type="module">
+      const API_BASE = document.getElementById("api-url").value;
+
+      function log(msg) {
+        const el = document.getElementById("log");
+        const time = new Date().toLocaleTimeString();
+        el.innerHTML += `[${time}] ${msg}<br />`;
+        el.scrollTop = el.scrollHeight;
+      }
+
+      async function downloadPhaseBackup(phaseId, token) {
+        const statusEl = document.getElementById("status");
+        const progressContainer = document.getElementById("progress-container");
+        const progressFill = document.getElementById("progress-fill");
+
+        progressContainer.style.display = "block";
+        progressFill.style.width = "0%";
+        statusEl.textContent = "Starting download...";
+        log(`Fetching phase ${phaseId}...`);
+
+        try {
+          const response = await fetch(`${API_BASE}/api/v1/phases/${phaseId}/download`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          log(`Response: ${response.status} ${response.statusText}`);
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+
+          if ("showSaveFilePicker" in window) {
+            log("Using File System Access API...");
+            const suggestedName = `phase-${phaseId}-backup.json`;
+            const handle = await window.showSaveFilePicker({
+              suggestedName,
+              types: [{ description: "JSON backup", accept: { "application/json": [".json"] } }],
+            });
+            const writable = await handle.createWritable();
+            const reader = response.body.getReader();
+            let loaded = 0;
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              await writable.write(value);
+              loaded += value.length;
+              statusEl.textContent = `Downloaded: ${formatBytes(loaded)}`;
+            }
+            await writable.close();
+            log("Download complete!");
+          } else {
+            log("Using blob approach...");
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `phase-${phaseId}-backup.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            log("Download initiated!");
+          }
+        } catch (error) {
+          log(`Error: ${error.message}`);
+          progressFill.style.background = "#f44336";
+        }
+      }
+
+      function formatBytes(bytes) {
+        const units = ["B", "KB", "MB", "GB"];
+        let i = 0;
+        while (bytes >= 1024 && i < units.length - 1) {
+          bytes /= 1024;
+          i++;
+        }
+        return `${bytes.toFixed(1)} ${units[i]}`;
+      }
+
+      document.getElementById("download-btn").addEventListener("click", () => {
+        const phaseId = document.getElementById("phase-id").value;
+        const tokenInput = document.getElementById("bearer-token").value.trim();
+        if (!tokenInput) {
+          log("Error: Please enter a Bearer token");
+          return;
+        }
+        downloadPhaseBackup(phaseId, tokenInput);
+      });
+
+      log("Ready. Enter your token and click download to test.");
+    </script>
+  </body>
+</html>

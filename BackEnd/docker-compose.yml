@@ -1,0 +1,36 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: manzomet-modr3at
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env.production
+    environment:
+      - DATABASE_URL
+      - PORT
+      - NODE_ENV
+      - API_PREFIX
+      - JWT_SECRET
+      - JWT_EXPIRATION
+      - JWT_ISSUER
+      - JWT_AUDIENCE
+      - PASSWORD_SALT_ROUNDS
+      - LOG_LEVEL
+      - LOG_FORMAT
+      - RATE_LIMIT_TTL
+      - RATE_LIMIT_MAX
+      - CORS_ORIGIN
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3001/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  default:
+    name: manzomet-network

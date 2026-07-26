@@ -1,0 +1,51 @@
+# Dependencies
+node_modules
+bun.lockb
+
+# Build outputs
+dist
+coverage
+
+# IDE and editor
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs
+
+# Environment files (we'll use env vars in Docker)
+.env
+.env.local
+.env.development
+.env.test
+!.env.example
+
+# Git
+.git
+.gitignore
+
+# Test files
+test
+*.spec.ts
+*.test.ts
+__tests__
+
+# Documentation
+README.md
+docs
+
+# Docker files (not needed in build context)
+Dockerfile
+Dockerfile.*
+docker-compose*
+
+# Misc
+*.tsbuildinfo
+.swc
+cache
+tmp
+temp

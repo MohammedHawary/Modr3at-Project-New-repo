@@ -1,0 +1,33 @@
+#255 [GET] http://1.55.2.200:3002/api/v1/soldiers?phaseId=2&unitId=1&limit=10000&page=1&sortBy=createdAt&sortOrder=desc
+
+  General
+    status:    [200] OK
+    duration:  221ms
+    type:      fetch
+    mimeType:  application/json
+
+  Request headers
+    authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInJvbGUiOiJVTklUIiwidXNlclR5cGUiOiJVTklUIiwiand0VmVyc2lvbiI6MzUsImlhdCI6MTc4MzYwMzQyNSwiZXhwIjoxNzgzNjg5ODI1LCJhdWQiOiJtYW56b21ldC1tb2RyM2F0LWFwaSIsImlzcyI6Im1hbnpvbWV0LW1vZHIzYXQifQ.r8PBky7vIdyumsybMoZ8-t4t7DSK_9XC831pU-cxhqs
+    referer: http://1.55.2.200:9090/
+    user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
+    content-type: application/json
+
+  Response headers
+    content-encoding: gzip
+    etag: W/"1abee-Gxd7wWJM1H8vQaODnoE/DFqwoSU"
+    x-permitted-cross-domain-policies: none
+    x-content-type-options: nosniff
+    date: Thu, 09 Jul 2026 13:23:59 GMT
+    content-type: application/json; charset=utf-8
+    vary: Accept-Encoding
+    x-frame-options: SAMEORIGIN
+    transfer-encoding: chunked
+    strict-transport-security: max-age=31536000; includeSubDomains
+    x-dns-prefetch-control: off
+    access-control-allow-credentials: true
+    referrer-policy: no-referrer
+    x-download-options: noopen
+    access-control-allow-origin: *
+    x-xss-protection: 0
+
+Call browser_network_request with part="response-body" to read the response body.

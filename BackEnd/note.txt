@@ -1,0 +1,26 @@
+run:
+bun start:dev
+bun start
+
+db studio:
+bun db:studio:prod
+bun db:studio:dev
+
+db migration"
+bun db:generate:dev
+bun db:migrate:dev
+bun db:generate:prod
+bun db:migrate:prod
+
+db seed:
+bun db:seed:dev
+bun db:seed:prod
+
+db reset:
+bun db:reset:dev
+bun db:reset:prod
+
+pm2:
+pm2 restart [project_name] --update-env
+pm2 ls -> list projects
+pm2 monit

@@ -1,0 +1,1 @@
+ALTER TABLE public.medical_visits ADD COLUMN IF NOT EXISTS referred_to text;

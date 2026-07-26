@@ -1,0 +1,1 @@
+UPDATE system_users SET password = crypt('test123', gen_salt('bf')) WHERE id = 'leader';

@@ -1,0 +1,2 @@
+ALTER TABLE public.attendance_types ADD COLUMN IF NOT EXISTS parent_id uuid REFERENCES public.attendance_types(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS idx_attendance_types_parent_id ON public.attendance_types(parent_id);
